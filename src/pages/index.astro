@@ -1,11 +1,31 @@
 ---
-import Welcome from '../components/Welcome.astro';
 import Layout from '../layouts/Layout.astro';
+import type{ PokemonList } from '../Interfaces/pokemon-list';
+import PokemonCard from '../components/pokemons/PokemonCard.astro';
 
-// Welcome to Astro! Wondering what to do next? Check out the Astro documentation at https://docs.astro.build
-// Don't want to use any of this? Delete everything in this file, the `assets`, `components`, and `layouts` directories, and start fresh.
+const resp = await fetch('https://pokeapi.co/api/v2/pokemon?limit=20');
+const pokemons = await resp.json() as PokemonList;
+
+console.log(pokemons);
+
+
 ---
+<Layout title="Pokemon App Home">
 
-<Layout>
-	<Welcome />
+	<h1>
+		Listado de Pokemones
+	</h1>
+	<hr>
+		
+	<section 
+	aria-label="Listado de pokemones"
+		class="grid grid-cols-1 sm:grid-cols-3 md:grid-cols-5 gap-4"
+	>
+	{pokemons.results.map((pokemon) => 
+			<PokemonCard 
+				name={pokemon.name} 
+				url={pokemon.url} 
+			/>
+		)}
+	</section>
 </Layout>

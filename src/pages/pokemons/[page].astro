@@ -1,0 +1,39 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import type { PokemonList } from '../../Interfaces/pokemon-list';
+import PokemonCard from '../../components/pokemons/PokemonCard.astro';
+
+
+export const getStaticPaths = (async ({ paginate }) => {
+
+	const resp = await fetch('https://pokeapi.co/api/v2/pokemon?limit=151');
+    const {results} = (await resp.json()) as PokemonList;
+
+	return paginate(results, { pageSize: 20 });
+}) satisfies GetStaticPaths;
+
+const page = Astro.props.page;
+---
+<Layout title="Pokemon App Home">
+
+	<h1>
+		Listado de Pokemones
+	</h1>
+	<hr>
+		
+	<section 
+	aria-label="Listado de pokemones"
+		class="grid grid-cols-1 sm:grid-cols-3 md:grid-cols-5 gap-4"
+	>
+	{page.data.map((pokemon) => 
+			<PokemonCard 
+				name={pokemon.name} 
+				url={pokemon.url} 
+			/>
+		)}
+	</section>
+	<section class="mt-5 flex">
+		<a href={page.url.prev}>Anterior</a>
+		<a href={page.url.next} class="ml-auto">Siguiente</a>
+	</section>
+</Layout>

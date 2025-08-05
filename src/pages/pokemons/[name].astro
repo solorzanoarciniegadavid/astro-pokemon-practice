@@ -1,0 +1,40 @@
+---
+import type { GetStaticPaths } from "astro";
+
+import Layout from "../../layouts/Layout.astro";
+import type { PokemonList } from "../../Interfaces/pokemon-list";
+import PokemonCard from "../../components/pokemons/PokemonCard.astro";
+
+export const getStaticPaths = ( async() => {
+    
+    const resp = await fetch('https://pokeapi.co/api/v2/pokemon?limit=151');
+    const {results} = (await resp.json()) as PokemonList;
+
+    return  results.map((pokemon) => {
+        return {
+            params: { name: pokemon.name },
+            props: { name: pokemon.name, url: pokemon.url },
+        };
+    });
+     
+}) satisfies GetStaticPaths;
+
+const url = Astro.props.url;
+
+const id = url.split('/').at(-2);
+const imageUrl = `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/${id}.png`;
+
+---
+
+
+<Layout title="Pokemon App Home">
+    <section class="mt-10 mx-10 flex flex-col items-center justify-center">
+        <a href="/">Regresar</a>
+        <h1 class="text-3xl capitalize">Pokemon: {Astro.props.name}</h1>
+        <hr>
+        <PokemonCard 
+            name={Astro.props.name} 
+            url={Astro.props.url} 
+        />
+    </section>
+</Layout>
